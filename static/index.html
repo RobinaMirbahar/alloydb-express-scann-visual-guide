@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlloyDB Express & SCaNN — Interactive Visual Demo</title>
+  <style>
+    :root { --bg: #ffffff; --ink: #1e293b; --muted: #64748b; --border: #cbd5e1; --blue: #e0f2fe; --mint: #dcfce7; --amber: #fef3c7; --coral: #ffe4e6; --lavender: #ede9fe; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+    body { margin: 0; padding: 28px; background: radial-gradient(#e2e8f0 1px, transparent 1px) 0 0 / 20px 20px, var(--bg); color: var(--ink); }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 16px 22px; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .badge { background: var(--mint); border: 1.5px solid #16a34a; color: #166534; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 999px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; }
+    .card { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .step { background: var(--ink); color: #fff; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea, select { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; }
+    textarea { min-height: 76px; resize: vertical; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .preset-btn { background: var(--blue); border: 1.5px solid #0284c7; color: #0369a1; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .run-btn { margin-top: 14px; width: 100%; background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .router-box { background: var(--lavender); border: 1.5px solid #7c3aed; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .router-row { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
+    .alert { background: var(--coral); border: 1.5px solid #e11d48; color: #9f1239; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .ok { background: var(--mint); border: 1.5px solid #16a34a; color: #166534; }
+    .match { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .match-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--amber); border: 1px solid #d97706; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; font-size: 12px; overflow-x: auto; margin: 10px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>A Visual Guide to Query-Aware Filtered Vector Search & Semantic Recall</h1>
+        <div class="sub">AlloyDB Express (PostgreSQL 18) + Google Research QBAT Adaptive SCaNN Router</div>
+      </div>
+      <span class="badge">Scale-to-Zero · $0 Idle</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2><span class="step">1</span> Whiteboard Blueprint & SQL Filter</h2>
+        <div class="presets">
+          <button class="preset-btn" onclick="loadPreset('finops')">Preset: 30x Billing Bug</button>
+          <button class="preset-btn" onclick="loadPreset('lakehouse')">Preset: 10x TB Shift</button>
+          <button class="preset-btn" onclick="loadPreset('express')">Preset: AlloyDB Express App</button>
+        </div>
+        <label>Project Name</label>
+        <input id="project_name" value="Global Payments Ledger v3" />
+        <label>Cloud Pattern</label>
+        <input id="cloud_pattern" value="Multi-Region Spanner + Cloud Run" />
+        <label>Architecture & Cost Sheet Summary</label>
+        <textarea id="architecture_summary">Multi-region ledger on Cloud Run with Spanner; budget table prices 24 hours instead of 720 hours/month ($64.80 vs $1,944/mo).</textarea>
+        <label>SQL WHERE Status Filter</label>
+        <select id="status_filter">
+          <option value="rejected" selected>WHERE status = 'rejected' (Tight: ~5% selectivity)</option>
+          <option value="needs_revision">WHERE status = 'needs_revision' (Moderate: ~15% selectivity)</option>
+          <option value="">No WHERE filter (Broad: 100% selectivity)</option>
+        </select>
+        <label>Estimated Filter Selectivity: <strong id="sel_val">5%</strong></label>
+        <input id="selectivity" type="range" min="1" max="100" value="5" oninput="updateRouterPreview()" />
+        <button class="run-btn" onclick="runSearch()">Run Query-Aware SCaNN Search →</button>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span> Query-Aware SCaNN Router & Live Results</h2>
+        <div class="router-box" id="router_box"></div>
+        <div id="alert_box" class="alert" style="display:none;"></div>
+        <div id="matches_box"></div>
+        <pre id="sql_preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function loadPreset(type) {
+      if (type === 'finops') {
+        project_name.value = 'Global Payments Ledger v3';
+        cloud_pattern.value = 'Multi-Region Spanner + Cloud Run';
+        architecture_summary.value = 'Multi-region ledger on Cloud Run with Spanner; budget table prices 24 hours instead of 720 hours/month ($64.80 vs $1,944/mo).';
+        status_filter.value = 'rejected'; selectivity.value = 5;
+      } else if (type === 'lakehouse') {
+        project_name.value = 'IoT Telemetry Lakehouse v2';
+        cloud_pattern.value = 'GKE Autopilot + BigQuery + GCS';
+        architecture_summary.value = 'High-throughput Parquet ingestion with 10x byte-to-terabyte decimal shift (3.88 TB vs 38.88 TB monthly).';
+        status_filter.value = 'rejected'; selectivity.value = 8;
+      } else {
+        project_name.value = 'Startup AI Support Copilot';
+        cloud_pattern.value = 'Cloud Run + AlloyDB Express';
+        architecture_summary.value = 'Serverless FastAPI on Cloud Run with AlloyDB Express scale-to-zero and SCaNN vector index within 50 free CUs/mo.';
+        status_filter.value = ''; selectivity.value = 85;
+      }
+      updateRouterPreview();
+      runSearch();
+    }
+
+    function computeLeaves(selPct) {
+      const sel = Math.max(0.005, selPct / 100);
+      let leaves, strategy;
+      if (sel >= 0.5) { leaves = 6; strategy = 'fast_probe'; }
+      else if (sel >= 0.1) { leaves = Math.round(4 / Math.sqrt(sel)); strategy = 'balanced_adaptive'; }
+      else { leaves = Math.min(40, Math.round((4 / Math.sqrt(sel)) * 1.15)); strategy = 'recall_guard'; }
+      return { leaves, strategy };
+    }
+
+    function updateRouterPreview() {
+      const selPct = Number(selectivity.value);
+      sel_val.textContent = selPct + '%';
+      const { leaves, strategy } = computeLeaves(selPct);
+      router_box.innerHTML = `
+        <div class="router-row"><span><strong>QBAT Adaptive Strategy:</strong></span><span><code>${strategy}</code></span></div>
+        <div class="router-row"><span><strong>Dynamic Leaf Budget:</strong></span><span><code>SET LOCAL scann.num_leaves_to_search = ${leaves};</code></span></div>
+      `;
+      const where = status_filter.value ? `WHERE status = '${status_filter.value}'\n` : '';
+      sql_preview.textContent = `SET LOCAL scann.num_leaves_to_search = ${leaves};\nSELECT review_code, project_name, monthly_cost_usd, bug_summary\nFROM architecture_reviews\n${where}ORDER BY embedding <=> $1::vector\nLIMIT 3;`;
+    }
+
+    async function runSearch() {
+      updateRouterPreview();
+      const res = await fetch('/api/review-memory/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          project_name: project_name.value,
+          cloud_pattern: cloud_pattern.value,
+          architecture_summary: architecture_summary.value,
+          status_filter: status_filter.value || null,
+          top_k: 3
+        })
+      });
+      const data = await res.json();
+      alert_box.style.display = 'block';
+      alert_box.className = data.risk_alert ? 'alert' : 'alert ok';
+      alert_box.textContent = `${data.precedent_warning} (Engine: ${data.engine} · ${data.latency_ms} ms)`;
+      matches_box.innerHTML = data.matches.map(m => `
+        <div class="match">
+          <div class="match-head"><span>${m.review_code} — ${m.project_name}</span><span class="pill">${m.status} · sim ${m.similarity}</span></div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">${m.bug_summary} ($${m.monthly_cost_usd}/mo)</div>
+        </div>
+      `).join('');
+    }
+
+    updateRouterPreview();
+    runSearch();
+  </script>
+</body>
+</html>

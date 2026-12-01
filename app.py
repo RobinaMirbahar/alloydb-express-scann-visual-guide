@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from core import SEED_REVIEWS, deterministic_embedding, local_search
@@ -97,6 +99,11 @@ def _search_db(
     results = local_search(query_vec, top_k=top_k, status_filter=status_filter)
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return results, latency_ms, "in_memory_fallback"
+
+
+@app.get("/")
+def serve_whiteboard_ui() -> FileResponse:
+    return FileResponse(Path(__file__).resolve().parent / "static" / "index.html")
 
 
 @app.get("/health")
