@@ -61,4 +61,4 @@ curl -X POST http://localhost:8080/api/review-memory/search \
 Run [`sql/ai_triage.sql`](sql/ai_triage.sql) directly in AlloyDB Studio to execute `ai.if()`, `ai.classify()`, and filtered `alloydb_scann` queries inside PostgreSQL.
 
 ## Full Walkthrough
-Read the complete Maarten Grootendorst–style Visual Guide in [`VISUAL_GUIDE_ALLOYDB_EXPRESS_CARBON.md`](VISUAL_GUIDE_ALLOYDB_EXPRESS_CARBON.md).
+Read the complete Visual Guide in [`VISUAL_GUIDE_ALLOYDB_EXPRESS_CARBON.md`](VISUAL_GUIDE_ALLOYDB_EXPRESS_CARBON.md).

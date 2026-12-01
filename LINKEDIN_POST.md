@@ -2,7 +2,7 @@ If you're hardcoding a single static `scann.num_leaves_to_search` for every filt
 
 On the flip side, evaluating RAG only with raw distance `Recall@10` misses what actually matters: whether the retrieved rows semantically answer the user's question under tight SQL `WHERE` filters.
 
-Inspired by 3 Google Research papers (**QBAT**, **Filtered Vector Search**, and **Semantic Recall**), I built a crisp Maarten-style Visual Guide for **#AlloyDBSprint** showing a 3-stage architecture on **AlloyDB Express & SCaNN**:
+Inspired by 3 Google Research papers (**QBAT**, **Filtered Vector Search**, and **Semantic Recall**), I built a crisp Visual Guide for **#AlloyDBSprint** showing a 3-stage architecture on **AlloyDB Express & SCaNN**:
 
 💡 Stage 1 — Zero-Lock-In Local Dev (Docker PostgreSQL + pgvector): Build your schema, run pytest, and validate queries locally. Flip a single `DATABASE_URL` to move to **AlloyDB Express** (PostgreSQL 18, 2-second spin-up, 50 free CUs/mo, $0 idle).
 
